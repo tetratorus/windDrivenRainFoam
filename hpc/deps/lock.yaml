@@ -2,7 +2,9 @@
 image:
   base_image: ubuntu@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852   # ubuntu:24.04 (noble)
   apt_snapshot: 20261101T000000Z      # https://snapshot.ubuntu.com, frozen archive state
-  apt_packages: deps/apt-packages.txt # exact name=version for every directly installed package
+  apt_packages: deps/apt-packages.txt
+  runtime_apt_snapshot: 20261130T000000Z   # stage 3 runtime image: every security update up to this date
+  runtime_packages: deps/runtime-packages.txt # exact name=version for every directly installed package
   openfoam_url: https://dl.openfoam.com/source/v2606/OpenFOAM-v2606.tgz
   openfoam_sha256: 2a1310e3ed192cc4c521e1d22dcc176f57bec61160c878dc4348f21d6672294d
   compiler: gcc/g++ 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1 via g++=4:13.2.0-7ubuntu1 from the snapshot)
