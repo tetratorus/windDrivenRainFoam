@@ -1,7 +1,8 @@
 #!/bin/bash
 # Run a cubicBuilding-style windDrivenRainFoam case from the sealed Apptainer image.
 # Usage: sbatch [--nodes=N --ntasks-per-node=M] wdr.sbatch SIF CASE_DIR [RESULT_URI]
-#   SIF        image on the shared filesystem (verified against SIF.sha256 if present)
+#   SIF        image on the shared filesystem, verified against WDR_IMAGE_SHA256 (set by `wdr submit`
+#              from images.lock), else against SIF.sha256 if present
 #   CASE_DIR   case on the shared filesystem; holds *.simpleFoam and *.windDrivenRainFoam
 #   RESULT_URI optional s3://bucket/prefix; results are uploaded there when the job succeeds
 # MPI model: Slurm launches one container per rank (srun --mpi=pmix); OpenMPI inside the image
@@ -14,7 +15,11 @@ set -euo pipefail
 SIF=${1:?SIF}; CASE=$(realpath "${2:?CASE_DIR}"); RESULT_URI=${3:-}
 NP=${SLURM_NTASKS:?run under sbatch}
 cd "$CASE"
-[ ! -f "$SIF.sha256" ] || (cd "$(dirname "$SIF")" && sha256sum -c --quiet "$(basename "$SIF").sha256")
+if [ -n "${WDR_IMAGE_SHA256:-}" ]; then
+  echo "$WDR_IMAGE_SHA256  $SIF" | sha256sum -c --quiet - || { echo "image does not match pinned digest" >&2; exit 1; }
+elif [ -f "$SIF.sha256" ]; then
+  (cd "$(dirname "$SIF")" && sha256sum -c --quiet "$(basename "$SIF").sha256")
+fi
 # Workarounds for virtualised / containerised nodes (harmless on bare metal):
 #  - hwloc's x86 CPUID backend divides by zero on some AWS vCPU topologies
 #  - no cross-memory-attach between container instances

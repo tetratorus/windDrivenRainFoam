@@ -7,12 +7,16 @@ Everything runs from the login node with one command, `wdr`. Cases go in and res
 
 ```bash
 hpc/build.sh                                   # pinned build -> hpc/build/windDrivenRainFoam-<version>.sif (+ .sha256, SBOM, manifest)
+echo "$(cut -d' ' -f1 hpc/build/windDrivenRainFoam-<version>.sif.sha256)  <version>" >> hpc/operator/images.lock
+git commit hpc/operator/images.lock            # reviewed: this pin is what makes the image trusted
 wdr image push hpc/build/windDrivenRainFoam-<version>.sif <version>
 wdr image list
 ```
 
 Each version is stored in `s3://wdr-images/windDrivenRainFoam/<version>/` with its checksum, SBOM
-(`sbom.spdx.json`) and build manifest. Jobs copy an image to the shared filesystem once and check its checksum before every run.
+(`sbom.spdx.json`) and build manifest. The trusted digest is the one pinned in `hpc/operator/images.lock`,
+not the `.sha256` in the bucket: `wdr` only lists and runs pinned versions, refuses to push an image whose
+digest is not pinned, and checks the image on the shared filesystem against the pin before every run.
 
 ## 2. Run a case (researchers)
 
@@ -54,6 +58,11 @@ sbatch --nodes=2 --ntasks-per-node=2 hpc/slurm/wdr.sbatch /shared/images/<v>/win
 | `S3_ENDPOINT` | AWS | S3 endpoint URL (leave unset on AWS) |
 | `WDR_IMAGE_BUCKET` / `WDR_CASE_BUCKET` / `WDR_RESULT_BUCKET` | `wdr-images` / `wdr-cases` / `wdr-results` | buckets |
 | `WDR_SHARED` | `/shared` | shared filesystem visible to all nodes (FSx for Lustre / EFS on AWS) |
+| `WDR_IMAGE_LOCK` | `hpc/operator/images.lock` | pinned image digests (`<sha256>  <version>` per line) |
+
+S3 credentials: the login node uses the operator identity; compute nodes, where case code runs, get a
+job identity that can only write the result bucket (`hpc/cluster/s3.json`, `S3_JOB_ACCESS_KEY` /
+`S3_JOB_SECRET_KEY`). On AWS, give the compute-node instance role only `s3:PutObject` on the result bucket.
 
 ## Local test cluster
 

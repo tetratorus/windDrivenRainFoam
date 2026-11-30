@@ -14,9 +14,10 @@ x-node: &node
     - ../validation:/opt/validation:ro
     - ../slurm:/opt/wdr-slurm:ro
   networks: [hpc]
-  environment:
-    AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-wdradmin}
-    AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-wdradmin-secret}
+  environment: &job-env
+    # compute nodes run untrusted case code: S3 identity that can only write the result bucket (s3.json)
+    AWS_ACCESS_KEY_ID: ${S3_JOB_ACCESS_KEY:-wdrjob}
+    AWS_SECRET_ACCESS_KEY: ${S3_JOB_SECRET_KEY:-wdrjob-secret}
     S3_ENDPOINT: http://s3:8333
     WDR_SBATCH: /opt/wdr-slurm/wdr.sbatch
 services:
@@ -32,6 +33,10 @@ services:
     <<: *node
     hostname: head
     command: head
+    environment:  # login node only: operator identity (publishes images, stages cases, reads results)
+      <<: *job-env
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-wdradmin}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-wdradmin-secret}
     ports: ["127.0.0.1:8080:8080"]  # wdr-web operator console
   c1:
     <<: *node
