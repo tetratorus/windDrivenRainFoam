@@ -163,7 +163,7 @@ def job_summary(job):
 
 
 def submit(body):
-    version = body.get("image") or wdr.latest_image()
+    version = wdr.valid_version(body.get("image") or wdr.latest_image())
     nodes, ntasks = int(body.get("nodes", 2)), int(body.get("ntasks", 2))
     source = body.get("source", "tutorial")
     if source == "tutorial":
