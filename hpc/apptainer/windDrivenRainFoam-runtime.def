@@ -1,0 +1,76 @@
+# Stage 3: runtime-only image for deployment. Copies the compiled OpenFOAM v2606 + solver out of the
+# stage-2 image onto a clean pinned base with only the shared libraries they load at run time
+# (no compiler, binutils, headers, curl, ssh or mpirun: Slurm launches ranks directly through PMIx). Built by ../build.sh after stage 2.
+Bootstrap: localimage
+From: {{ SOLVER_SIF }}
+Stage: build
+
+%post
+    mkdir -p /opt/wdr/env && cp /.singularity.d/env/90-openfoam.sh /opt/wdr/env/
+
+Bootstrap: docker
+From: ubuntu@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+Stage: runtime
+
+%arguments
+    SOLVER_SIF=build/windDrivenRainFoam.sif
+    APT_SNAPSHOT=20261130T000000Z
+    APT_MIRROR=https://snapshot.ubuntu.com/ubuntu
+    SOLVER_REV=unknown
+    TUTORIALS_REV=unknown
+
+%files from build
+    /opt/OpenFOAM-v2606/etc /opt/OpenFOAM-v2606/etc
+    /opt/OpenFOAM-v2606/bin /opt/OpenFOAM-v2606/bin
+    /opt/OpenFOAM-v2606/META-INFO /opt/OpenFOAM-v2606/META-INFO
+    /opt/OpenFOAM-v2606/LICENSE.md /opt/OpenFOAM-v2606/LICENSE.md
+    /opt/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt /opt/OpenFOAM-v2606/platforms/linux64GccDPInt32Opt
+    /opt/wdr /opt/wdr
+
+%files
+    deps/runtime-packages.txt /opt/build/runtime-packages.txt
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    rm -f /etc/apt/sources.list.d/ubuntu.sources
+    cat > /etc/apt/sources.list <<SRC
+deb {{ APT_MIRROR }}/{{ APT_SNAPSHOT }} noble main universe
+deb {{ APT_MIRROR }}/{{ APT_SNAPSHOT }} noble-updates main universe
+deb {{ APT_MIRROR }}/{{ APT_SNAPSHOT }} noble-security main universe
+SRC
+    # No CA bundle in the base image; apt still verifies every package against the GPG-signed Release files.
+    NV="-o Acquire::https::Verify-Peer=false -o Acquire::Check-Valid-Until=false -o Acquire::Retries=8"
+    apt-get $NV update
+    # take every security update in the snapshot for packages already in the base image
+    apt-get $NV upgrade -y --no-install-recommends
+    # exact versions come from runtime-packages.txt (name=version)
+    xargs -a /opt/build/runtime-packages.txt apt-get $NV install -y --no-install-recommends
+    apt-get clean && rm -rf /var/lib/apt/lists/* /opt/build
+    rm -rf /opt/wdr/src
+    install -m 644 /opt/wdr/env/90-openfoam.sh /.singularity.d/env/90-openfoam.sh
+    printf 'solver_rev=%s\ntutorials_rev=%s\nimage=runtime\n' "{{ SOLVER_REV }}" "{{ TUTORIALS_REV }}" > /opt/wdr/VERSION
+    . /.singularity.d/env/90-openfoam.sh
+    # every binary and library must resolve all its shared libraries
+    if find /opt/OpenFOAM-v2606/platforms /opt/wdr/bin -type f \( -name '*.so' -o -perm -u+x \) -exec ldd {} + 2>/dev/null | grep "not found"; then
+      echo "unresolved shared libraries"; exit 1; fi
+    windDrivenRainFoam -help > /dev/null && simpleFoam -help > /dev/null
+
+%environment
+    export LC_ALL=C.UTF-8
+    export FOAM_INST_DIR=/opt
+
+%runscript
+    exec /opt/wdr/bin/wdr-case "$@"
+
+%test
+    . /.singularity.d/env/90-openfoam.sh
+    windDrivenRainFoam -help >/dev/null && simpleFoam -help >/dev/null
+    ! command -v g++ && ! command -v ld && ! command -v curl
+
+%labels
+    org.opencontainers.image.title windDrivenRainFoam-runtime
+    org.opencontainers.image.source https://github.com/OpenFOAM-BuildingPhysics/windDrivenRainFoam
+    org.opencontainers.image.base.name ubuntu:24.04 by digest
+    solver.revision {{ SOLVER_REV }}
+    tutorials.revision {{ TUTORIALS_REV }}

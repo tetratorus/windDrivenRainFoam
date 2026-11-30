@@ -1,0 +1,9 @@
+windDrivenRainFoam.C:80:32: error: conversion from 'tmp<GeometricField<typename typeOfMag<Vector<double>>::type, Foam::fvPatchField, volMesh>>' (aka 'tmp<GeometricField<double, Foam::fvPatchField, Foam::volMesh>>') to 'volScalarField' (aka 'GeometricField<double, Foam::fvPatchField, Foam::volMesh>') is ambiguous [clang-diagnostic-error]
+   80 |                 volScalarField magUr = mag(U - Urain[phase_no]);
+      |                                ^       ~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmp.H:331:9: note: candidate function
+  331 |         operator const T&() const { return cref(); }
+      |         ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/GeometricField.H:383:9: note: candidate constructor
+  383 |         GeometricField
+      |         ^

@@ -1,0 +1,5 @@
+libopenmpi3t64=4.1.6-7ubuntu2
+libscotch-7.0=7.0.4-1ubuntu2
+libptscotch-7.0=7.0.4-1ubuntu2
+libfftw3-double3=3.3.10-1ubuntu3
+libreadline8t64=8.2-4build1

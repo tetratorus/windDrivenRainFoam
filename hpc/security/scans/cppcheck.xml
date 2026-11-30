@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.7"/>
+    <errors>
+        <error id="constVariable" severity="style" msg="Variable &apos;T_1_M&apos; can be declared with const" verbose="Variable &apos;T_1_M&apos; can be declared with const" cwe="398" file0="windDrivenRainFoam.C">
+            <location file="updateValues.H" line="16" column="12" info="Variable &apos;T_1_M&apos; can be declared with const"/>
+            <symbol>T_1_M</symbol>
+        </error>
+        <error id="constVariable" severity="style" msg="Variable &apos;RHO_A_M&apos; can be declared with const" verbose="Variable &apos;RHO_A_M&apos; can be declared with const" cwe="398" file0="windDrivenRainFoam.C">
+            <location file="updateValues.H" line="17" column="12" info="Variable &apos;RHO_A_M&apos; can be declared with const"/>
+            <symbol>RHO_A_M</symbol>
+        </error>
+        <error id="constVariable" severity="style" msg="Variable &apos;MU_A_M&apos; can be declared with const" verbose="Variable &apos;MU_A_M&apos; can be declared with const" cwe="398" file0="windDrivenRainFoam.C">
+            <location file="updateValues.H" line="18" column="12" info="Variable &apos;MU_A_M&apos; can be declared with const"/>
+            <symbol>MU_A_M</symbol>
+        </error>
+        <error id="constVariable" severity="style" msg="Variable &apos;T_2_M&apos; can be declared with const" verbose="Variable &apos;T_2_M&apos; can be declared with const" cwe="398" file0="windDrivenRainFoam.C">
+            <location file="updateValues.H" line="20" column="12" info="Variable &apos;T_2_M&apos; can be declared with const"/>
+            <symbol>T_2_M</symbol>
+        </error>
+        <error id="constVariable" severity="style" msg="Variable &apos;RHO_P_M&apos; can be declared with const" verbose="Variable &apos;RHO_P_M&apos; can be declared with const" cwe="398" file0="windDrivenRainFoam.C">
+            <location file="updateValues.H" line="22" column="12" info="Variable &apos;RHO_P_M&apos; can be declared with const"/>
+            <symbol>RHO_P_M</symbol>
+        </error>
+        <error id="constVariable" severity="style" msg="Variable &apos;Re_M&apos; can be declared with const" verbose="Variable &apos;Re_M&apos; can be declared with const" cwe="398" file0="windDrivenRainFoam.C">
+            <location file="updateValues.H" line="77" column="16" info="Variable &apos;Re_M&apos; can be declared with const"/>
+            <symbol>Re_M</symbol>
+        </error>
+        <error id="constVariable" severity="style" msg="Variable &apos;Cd_M&apos; can be declared with const" verbose="Variable &apos;Cd_M&apos; can be declared with const" cwe="398" file0="windDrivenRainFoam.C">
+            <location file="updateValues.H" line="81" column="16" info="Variable &apos;Cd_M&apos; can be declared with const"/>
+            <symbol>Cd_M</symbol>
+        </error>
+    </errors>
+</results>

@@ -1,0 +1,32 @@
+{
+ "image": "windDrivenRainFoam-v2606-d7a4ceb-runtime.sif",
+ "version": "v2606-d7a4ceb-runtime",
+ "sha256": "eb1725ea384a0ce2f8344c268dfff9cbf4c9f4f77bd1e9cc55453b1f15f455c9",
+ "labels": {
+  "org.label-schema.build-arch": "amd64",
+  "org.label-schema.build-date": "Monday_30_November_2026_10:13:34_UTC",
+  "org.label-schema.schema-version": "1.0",
+  "org.label-schema.usage.apptainer.version": "1.5.5",
+  "org.label-schema.usage.singularity.deffile.bootstrap": "docker-archive",
+  "org.label-schema.usage.singularity.deffile.from": "/home/ubuntu/repos/windDrivenRainFoam/hpc/build/ubuntu-24.04-fe815609.tar",
+  "org.label-schema.usage.singularity.deffile.stage": "runtime",
+  "org.opencontainers.image.base.name": "ubuntu:24.04 by digest",
+  "org.opencontainers.image.source": "https://github.com/OpenFOAM-BuildingPhysics/windDrivenRainFoam",
+  "org.opencontainers.image.title": "windDrivenRainFoam-runtime",
+  "org.opencontainers.image.version": "24.04",
+  "solver.revision": "d7a4cebf2eeacac7dfad4ec78acad929db79ffbf",
+  "tutorials.revision": "53e77ca302714e32def2c58fc3d9785e6c28c984"
+ },
+ "base_image": "ubuntu@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+ "apt_snapshot": "20261101T000000Z",
+ "openfoam": {
+  "version": "v2606",
+  "url": "https://dl.openfoam.com/source/v2606/OpenFOAM-v2606.tgz",
+  "sha256": "2a1310e3ed192cc4c521e1d22dcc176f57bec61160c878dc4348f21d6672294d"
+ },
+ "packages": 142,
+ "key_packages": {
+  "libpmix2t64": "5.0.1-4.1build1",
+  "libc6": "2.39-0ubuntu8.12"
+ }
+}

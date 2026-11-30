@@ -1,0 +1,108 @@
+{
+ "issues": [
+  {
+   "engineId": "cppcheck",
+   "ruleId": "constVariable",
+   "severity": "MINOR",
+   "type": "CODE_SMELL",
+   "primaryLocation": {
+    "message": "Variable 'T_1_M' can be declared with const",
+    "filePath": "updateValues.H",
+    "textRange": {
+     "startLine": 16
+    }
+   }
+  },
+  {
+   "engineId": "cppcheck",
+   "ruleId": "constVariable",
+   "severity": "MINOR",
+   "type": "CODE_SMELL",
+   "primaryLocation": {
+    "message": "Variable 'RHO_A_M' can be declared with const",
+    "filePath": "updateValues.H",
+    "textRange": {
+     "startLine": 17
+    }
+   }
+  },
+  {
+   "engineId": "cppcheck",
+   "ruleId": "constVariable",
+   "severity": "MINOR",
+   "type": "CODE_SMELL",
+   "primaryLocation": {
+    "message": "Variable 'MU_A_M' can be declared with const",
+    "filePath": "updateValues.H",
+    "textRange": {
+     "startLine": 18
+    }
+   }
+  },
+  {
+   "engineId": "cppcheck",
+   "ruleId": "constVariable",
+   "severity": "MINOR",
+   "type": "CODE_SMELL",
+   "primaryLocation": {
+    "message": "Variable 'T_2_M' can be declared with const",
+    "filePath": "updateValues.H",
+    "textRange": {
+     "startLine": 20
+    }
+   }
+  },
+  {
+   "engineId": "cppcheck",
+   "ruleId": "constVariable",
+   "severity": "MINOR",
+   "type": "CODE_SMELL",
+   "primaryLocation": {
+    "message": "Variable 'RHO_P_M' can be declared with const",
+    "filePath": "updateValues.H",
+    "textRange": {
+     "startLine": 22
+    }
+   }
+  },
+  {
+   "engineId": "cppcheck",
+   "ruleId": "constVariable",
+   "severity": "MINOR",
+   "type": "CODE_SMELL",
+   "primaryLocation": {
+    "message": "Variable 'Re_M' can be declared with const",
+    "filePath": "updateValues.H",
+    "textRange": {
+     "startLine": 77
+    }
+   }
+  },
+  {
+   "engineId": "cppcheck",
+   "ruleId": "constVariable",
+   "severity": "MINOR",
+   "type": "CODE_SMELL",
+   "primaryLocation": {
+    "message": "Variable 'Cd_M' can be declared with const",
+    "filePath": "updateValues.H",
+    "textRange": {
+     "startLine": 81
+    }
+   }
+  },
+  {
+   "engineId": "clang-tidy",
+   "ruleId": "clang-diagnostic-error",
+   "severity": "MAJOR",
+   "type": "BUG",
+   "primaryLocation": {
+    "message": "Copy-initialisation of volScalarField from tmp<> is ambiguous; the solver does not compile under Clang (GCC accepts it)",
+    "filePath": "windDrivenRainFoam.C",
+    "textRange": {
+     "startLine": 80
+    }
+   }
+  }
+ ]
+}
