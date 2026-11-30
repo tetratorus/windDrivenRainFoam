@@ -114,6 +114,18 @@ def latest_image():
     return sorted(vs)[-1]
 
 
+SAFE_NAME = re.compile(r"[A-Za-z0-9._-]+")
+
+
+def check_subcases(case):
+    for suffix in ("simpleFoam", "windDrivenRainFoam"):
+        subs = [p for p in case.iterdir() if p.name.endswith(f".{suffix}")]
+        if len(subs) != 1 or not subs[0].is_dir():
+            sys.exit(f"case must contain exactly one *.{suffix} sub-case directory")
+        if not SAFE_NAME.fullmatch(subs[0].name):
+            sys.exit(f"invalid sub-case name {subs[0].name!r}: use only A-Z a-z 0-9 . _ -")
+
+
 def submit(a):
     version = a.image or latest_image()
     sif = fetch_image(version)
@@ -134,9 +146,12 @@ def submit(a):
         with tarfile.open(tgz) as tf:
             tf.extractall(work / "in", filter="data")
     tops = [p for p in (work / "in").iterdir() if p.is_dir()]
+    if not tops:
+        sys.exit("case archive contains no case directory")
     case = work / "case"
     shutil.move(str(tops[0]), case)
     shutil.rmtree(work / "in")
+    check_subcases(case)
     os.chmod(work, 0o777)
     result_uri = f"s3://{RESULTS}/{work.name}"
     out = subprocess.run(
