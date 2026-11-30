@@ -8,10 +8,12 @@
   wdr status JOB                    Slurm state + result location
   wdr logs JOB                      job output so far
   wdr fetch JOB DEST                download and unpack results
-  wdr put FILE s3://bucket/key      (used by the batch job)
+  wdr put FILE s3://RESULT_BUCKET/key  (used by the batch job; result bucket only)
 
 Storage: S3 (S3_ENDPOINT for non-AWS), buckets from WDR_IMAGE_BUCKET / WDR_CASE_BUCKET / WDR_RESULT_BUCKET.
 Work dirs live on the shared filesystem WDR_SHARED (default /shared).
+Images are trusted only by the sha256 pinned per version in images.lock (version-controlled, next to this
+script); the .sha256 stored in the image bucket is informational and never used for verification.
 """
 import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tarfile, tempfile, time
 import boto3
@@ -22,6 +24,8 @@ CASES = os.environ.get("WDR_CASE_BUCKET", "wdr-cases")
 RESULTS = os.environ.get("WDR_RESULT_BUCKET", "wdr-results")
 HERE = pathlib.Path(__file__).resolve().parent
 SBATCH = pathlib.Path(os.environ.get("WDR_SBATCH", HERE.parent / "slurm" / "wdr.sbatch"))
+IMAGE_LOCK = pathlib.Path(os.environ.get("WDR_IMAGE_LOCK", HERE / "images.lock"))
+VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def s3():
@@ -29,6 +33,8 @@ def s3():
 
 
 def ensure_bucket(b):
+    if b not in (CASES, RESULTS):
+        sys.exit(f"refusing to create bucket {b}")
     c = s3()
     try:
         c.head_bucket(Bucket=b)
@@ -51,9 +57,13 @@ def sha256(p):
     return h.hexdigest()
 
 
-def put(local, uri):
+def put(local, uri, buckets=None, create=True):
+    """Upload to the case or result bucket; the image bucket is written only by `image push`."""
     b, k = split(uri)
-    ensure_bucket(b)
+    if b not in (buckets or (CASES, RESULTS)):
+        sys.exit(f"refusing to write to bucket {b}")
+    if create:
+        ensure_bucket(b)
     s3().upload_file(str(local), b, k)
     print(f"uploaded {uri}")
 
@@ -63,27 +73,64 @@ def get(uri, local):
     s3().download_file(b, k, str(local))
 
 
+def pinned():
+    """version -> sha256 from images.lock (lines: `<sha256>  <version>`)."""
+    pins = {}
+    if not IMAGE_LOCK.exists():
+        return pins
+    for n, line in enumerate(IMAGE_LOCK.read_text().splitlines(), 1):
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = line.split()
+        if len(parts) != 2 or not re.fullmatch(r"[0-9a-f]{64}", parts[0]) or not VERSION_RE.fullmatch(parts[1]):
+            sys.exit(f"{IMAGE_LOCK}:{n}: expected `<sha256>  <version>`")
+        pins[parts[1]] = parts[0]
+    return pins
+
+
+def pinned_digest(version):
+    if not VERSION_RE.fullmatch(version or ""):
+        sys.exit(f"invalid image version: {version!r}")
+    want = pinned().get(version)
+    if not want:
+        sys.exit(f"image {version} is not pinned in {IMAGE_LOCK}")
+    return want
+
+
 def image_push(a):
     sif = pathlib.Path(a.sif)
     digest = sha256(sif)
+    if not VERSION_RE.fullmatch(a.version):
+        sys.exit(f"invalid image version: {a.version!r}")
+    if pinned().get(a.version) != digest:
+        sys.exit(f"{a.version} is not pinned to this image; add this line to {IMAGE_LOCK} and commit it:\n"
+                 f"{digest}  {a.version}")
+    c = s3()
+    try:
+        c.head_bucket(Bucket=IMAGES)
+    except Exception:
+        c.create_bucket(Bucket=IMAGES)
     pre = f"s3://{IMAGES}/windDrivenRainFoam/{a.version}"
-    put(sif, f"{pre}/windDrivenRainFoam.sif")
+    put(sif, f"{pre}/windDrivenRainFoam.sif", buckets=(IMAGES,), create=False)
     side = sif.parent
     for name in ("sbom.spdx.json", "manifest.json"):
         if (side / name).exists():
-            put(side / name, f"{pre}/{name}")
+            put(side / name, f"{pre}/{name}", buckets=(IMAGES,), create=False)
     tmp = pathlib.Path(tempfile.mkdtemp()) / "windDrivenRainFoam.sif.sha256"
     tmp.write_text(f"{digest}  windDrivenRainFoam.sif\n")
-    put(tmp, f"{pre}/windDrivenRainFoam.sif.sha256")
+    put(tmp, f"{pre}/windDrivenRainFoam.sif.sha256", buckets=(IMAGES,), create=False)
     print(f"image {a.version} sha256 {digest}")
 
 
 def versions():
+    """Published versions that are also pinned in images.lock."""
     try:
         r = s3().list_objects_v2(Bucket=IMAGES, Prefix="windDrivenRainFoam/", Delimiter="/")
     except s3().exceptions.NoSuchBucket:
         return []
-    return sorted(p["Prefix"].split("/")[1] for p in r.get("CommonPrefixes", []))
+    pins = pinned()
+    return sorted(v for v in (p["Prefix"].split("/")[1] for p in r.get("CommonPrefixes", [])) if v in pins)
 
 
 def image_list(a):
@@ -92,18 +139,21 @@ def image_list(a):
 
 
 def fetch_image(version):
-    """Copy a published image to the shared filesystem once, verified by sha256."""
+    """Copy a published image to the shared filesystem once; verify it against images.lock on every use."""
+    want = pinned_digest(version)
     d = SHARED / "images" / version
     sif = d / "windDrivenRainFoam.sif"
+    if sif.exists() and sha256(sif) != want:
+        sif.unlink()
     if not sif.exists():
         d.mkdir(parents=True, exist_ok=True)
-        pre = f"s3://{IMAGES}/windDrivenRainFoam/{version}"
-        get(f"{pre}/windDrivenRainFoam.sif.sha256", d / "windDrivenRainFoam.sif.sha256")
-        get(f"{pre}/windDrivenRainFoam.sif", d / "windDrivenRainFoam.sif.part")
-        want = (d / "windDrivenRainFoam.sif.sha256").read_text().split()[0]
-        if sha256(d / "windDrivenRainFoam.sif.part") != want:
-            sys.exit("image checksum mismatch")
-        (d / "windDrivenRainFoam.sif.part").rename(sif)
+        part = d / "windDrivenRainFoam.sif.part"
+        get(f"s3://{IMAGES}/windDrivenRainFoam/{version}/windDrivenRainFoam.sif", part)
+        if sha256(part) != want:
+            part.unlink()
+            sys.exit(f"image {version} does not match the digest pinned in {IMAGE_LOCK}")
+        part.rename(sif)
+    (d / "windDrivenRainFoam.sif.sha256").write_text(f"{want}  windDrivenRainFoam.sif\n")
     return sif
 
 
@@ -117,6 +167,8 @@ def latest_image():
 def submit(a):
     version = a.image or latest_image()
     sif = fetch_image(version)
+    digest = pinned_digest(version)
+    ensure_bucket(RESULTS)
     stamp = time.strftime("%Y%m%dT%H%M%S")
     work = SHARED / "jobs" / f"{stamp}-{os.getpid()}"
     work.mkdir(parents=True)
@@ -140,7 +192,7 @@ def submit(a):
     os.chmod(work, 0o777)
     result_uri = f"s3://{RESULTS}/{work.name}"
     out = subprocess.run(
-        ["sbatch", "--parsable", f"--nodes={a.nodes}", f"--ntasks-per-node={a.ntasks_per_node}",
+        ["sbatch", "--parsable", f"--export=ALL,WDR_IMAGE_SHA256={digest}", f"--nodes={a.nodes}", f"--ntasks-per-node={a.ntasks_per_node}",
          f"--chdir={work}", f"--job-name=wdr-{work.name}", str(SBATCH), str(sif), str(case), result_uri],
         check=True, capture_output=True, text=True).stdout.strip()
     job = out.split(";")[0]
@@ -195,7 +247,7 @@ def main():
     for name, fn in (("status", status), ("logs", logs)):
         x = sp.add_parser(name); x.add_argument("job"); x.set_defaults(f=fn)
     x = sp.add_parser("fetch"); x.add_argument("job"); x.add_argument("dest"); x.set_defaults(f=fetch)
-    x = sp.add_parser("put"); x.add_argument("file"); x.add_argument("uri"); x.set_defaults(f=lambda a: put(a.file, a.uri))
+    x = sp.add_parser("put"); x.add_argument("file"); x.add_argument("uri"); x.set_defaults(f=lambda a: put(a.file, a.uri, buckets=(RESULTS,), create=False))
     a = p.parse_args()
     a.f(a)
 

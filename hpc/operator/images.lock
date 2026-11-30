@@ -1,0 +1,5 @@
+# Trusted solver images: `<sha256>  <version>`, one per line.
+# `wdr` only lists, fetches and runs versions pinned here, and only if the downloaded SIF matches the digest.
+# The .sha256 stored in the image bucket is not trusted. Add a line (printed by `wdr image push`) in a
+# reviewed commit before publishing a new version.
+eb1725ea384a0ce2f8344c268dfff9cbf4c9f4f77bd1e9cc55453b1f15f455c9  v2606-d7a4ceb-runtime
