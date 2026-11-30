@@ -1,0 +1,358 @@
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmpI.H:237:5: warning: Returning null reference [clang-analyzer-core.uninitialized.UndefReturn]
+  237 |     return *ptr_;  // const reference
+      |     ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/setRootCase.H:6:5: note: Assuming the condition is false
+    6 | if (!args.checkRootCase())
+      |     ^~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/setRootCase.H:6:1: note: Taking false branch
+    6 | if (!args.checkRootCase())
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:5: note: Assuming the condition is false
+   40 | if (args.dryRun() || args.found("dry-run-write"))
+      |     ^~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:5: note: Left side of '||' is false
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:5: note: Assuming the condition is false
+   40 | if (args.dryRun() || args.found("dry-run-write"))
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:1: note: Taking false branch
+   40 | if (args.dryRun() || args.found("dry-run-write"))
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:77:9: note: Assuming the condition is false
+   77 |     if (!Foam::polyMesh::regionName(regionName).empty())
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:77:5: note: Taking false branch
+   77 |     if (!Foam::polyMesh::regionName(regionName).empty())
+      |     ^
+./calculateFhD.H:10:17: note: Assuming the condition is false
+   10 | forAll (phases, i)
+      |                 ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./calculateFhD.H:10:1: note: Loop condition is false. Execution continues on line 15
+   10 | forAll (phases, i)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./calculateFhD.H:16:17: note: Assuming the condition is false
+   16 | forAll (phases, i)
+      |                 ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./calculateFhD.H:16:1: note: Loop condition is false. Execution continues on line 28
+   16 | forAll (phases, i)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./calculateFhD.H:29:13: note: Assuming the condition is false
+   29 | forAll (Rh, i)
+      |             ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./calculateFhD.H:29:1: note: Loop condition is false. Execution continues on line 52
+   29 | forAll (Rh, i)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./createRainFields.H:7:16: note: Assuming the condition is false
+    7 | forAll(phases, phase_no)
+      |                ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./createRainFields.H:7:1: note: Loop condition is false. Execution continues on line 1
+    7 | forAll(phases, phase_no)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./createTDFields.H:3:17: note: Assuming the condition is false
+    3 | forAll (phases, phase_no)
+      |                 ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./createTDFields.H:3:1: note: Loop condition is false. Execution continues on line 29
+    3 | forAll (phases, phase_no)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+windDrivenRainFoam.C:57:9: note: Assuming 'solveTD' is false
+   57 |     if (solveTD)    { Info <<nl<< "Solving for the turbulent dispersion of raindrops" << endl; }
+      |         ^~~~~~~
+windDrivenRainFoam.C:57:5: note: Taking false branch
+   57 |     if (solveTD)    { Info <<nl<< "Solving for the turbulent dispersion of raindrops" << endl; }
+      |     ^
+windDrivenRainFoam.C:67:5: note: Loop condition is true.  Entering loop body
+   67 |     while (simple.loop())
+      |     ^
+windDrivenRainFoam.C:71:29: note: Assuming the condition is true
+   71 |         for (int nonOrth=0; nonOrth<=simple.nNonOrthCorr(); nonOrth++)
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+windDrivenRainFoam.C:71:9: note: Loop condition is true.  Entering loop body
+   71 |         for (int nonOrth=0; nonOrth<=simple.nNonOrthCorr(); nonOrth++)
+      |         ^
+windDrivenRainFoam.C:73:29: note: Assuming the condition is true
+   73 |             forAll (phases, phase_no)
+      |                             ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+windDrivenRainFoam.C:73:13: note: Loop condition is true.  Entering loop body
+   73 |             forAll (phases, phase_no)
+      |             ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./alphaEqns.H:3:5: note: Calling 'div<double>'
+    3 |     fvm::div(phirain[phase_no],alpharain[phase_no],"div(phirain,alpharain)")
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/fvmDiv.C:54:12: note: Calling 'convectionScheme::New'
+   54 |     return fv::convectionScheme<Type>::New
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |     (
+      |     ~
+   56 |         vf.mesh(),
+      |         ~~~~~~~~~~
+   57 |         flux,
+      |         ~~~~~
+   58 |         vf.mesh().divScheme(name)
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~
+   59 |     )().fvmDiv(flux, vf);
+      |     ~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:67:9: note: Assuming 'debug' is 0
+   67 |     if (fv::debug)
+      |         ^~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:67:5: note: Taking false branch
+   67 |     if (fv::debug)
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:72:9: note: Assuming the condition is false
+   72 |     if (schemeData.eof())
+      |         ^~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:72:5: note: Taking false branch
+   72 |     if (schemeData.eof())
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:83:9: note: Assuming 'debug' is 0
+   83 |     if (fv::debug)
+      |         ^~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:83:5: note: Taking false branch
+   83 |     if (fv::debug)
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:90:9: note: Assuming 'ctorPtr' is non-null
+   90 |     if (!ctorPtr)
+      |         ^~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:90:5: note: Taking false branch
+   90 |     if (!ctorPtr)
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:101:12: note: Value assigned to field 'ptr_'
+  101 |     return ctorPtr(mesh, faceFlux, schemeData);
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/fvmDiv.C:54:12: note: Returning from 'convectionScheme::New'
+   54 |     return fv::convectionScheme<Type>::New
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |     (
+      |     ~
+   56 |         vf.mesh(),
+      |         ~~~~~~~~~~
+   57 |         flux,
+      |         ~~~~~
+   58 |         vf.mesh().divScheme(name)
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~
+   59 |     )().fvmDiv(flux, vf);
+      |     ~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/fvmDiv.C:54:12: note: Calling 'tmp::operator()'
+   54 |     return fv::convectionScheme<Type>::New
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |     (
+      |     ~
+   56 |         vf.mesh(),
+      |         ~~~~~~~~~~
+   57 |         flux,
+      |         ~~~~~
+   58 |         vf.mesh().divScheme(name)
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~
+   59 |     )().fvmDiv(flux, vf);
+      |     ~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmp.H:322:46: note: Calling 'tmp::cref'
+  322 |         const T& operator()() const { return cref(); }
+      |                                              ^~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmpI.H:230:9: note: Assuming field 'ptr_' is null
+  230 |     if (!ptr_ && is_pointer())
+      |         ^~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmpI.H:230:9: note: Assuming pointer value is null
+  230 |     if (!ptr_ && is_pointer())
+      |         ^~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmpI.H:230:9: note: Left side of '&&' is true
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmpI.H:230:5: note: Taking false branch
+  230 |     if (!ptr_ && is_pointer())
+      |     ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/tmpI.H:237:5: note: Returning null reference
+  237 |     return *ptr_;  // const reference
+      |     ^      ~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:101:12: warning: Called function pointer is null (null dereference) [clang-analyzer-core.CallAndMessage]
+  101 |     return ctorPtr(mesh, faceFlux, schemeData);
+      |            ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/setRootCase.H:6:5: note: Assuming the condition is false
+    6 | if (!args.checkRootCase())
+      |     ^~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/setRootCase.H:6:1: note: Taking false branch
+    6 | if (!args.checkRootCase())
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:5: note: Assuming the condition is false
+   40 | if (args.dryRun() || args.found("dry-run-write"))
+      |     ^~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:5: note: Left side of '||' is false
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:5: note: Assuming the condition is false
+   40 | if (args.dryRun() || args.found("dry-run-write"))
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:40:1: note: Taking false branch
+   40 | if (args.dryRun() || args.found("dry-run-write"))
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:77:9: note: Assuming the condition is false
+   77 |     if (!Foam::polyMesh::regionName(regionName).empty())
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/createMesh.H:77:5: note: Taking false branch
+   77 |     if (!Foam::polyMesh::regionName(regionName).empty())
+      |     ^
+./calculateFhD.H:10:17: note: Assuming the condition is false
+   10 | forAll (phases, i)
+      |                 ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./calculateFhD.H:10:1: note: Loop condition is false. Execution continues on line 15
+   10 | forAll (phases, i)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./calculateFhD.H:16:17: note: Assuming the condition is false
+   16 | forAll (phases, i)
+      |                 ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./calculateFhD.H:16:1: note: Loop condition is false. Execution continues on line 28
+   16 | forAll (phases, i)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./calculateFhD.H:29:13: note: Assuming the condition is false
+   29 | forAll (Rh, i)
+      |             ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./calculateFhD.H:29:1: note: Loop condition is false. Execution continues on line 52
+   29 | forAll (Rh, i)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./createRainFields.H:7:16: note: Assuming the condition is false
+    7 | forAll(phases, phase_no)
+      |                ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./createRainFields.H:7:1: note: Loop condition is false. Execution continues on line 1
+    7 | forAll(phases, phase_no)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./createTDFields.H:3:17: note: Assuming the condition is false
+    3 | forAll (phases, phase_no)
+      |                 ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+./createTDFields.H:3:1: note: Loop condition is false. Execution continues on line 29
+    3 | forAll (phases, phase_no)
+      | ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+windDrivenRainFoam.C:57:9: note: Assuming 'solveTD' is false
+   57 |     if (solveTD)    { Info <<nl<< "Solving for the turbulent dispersion of raindrops" << endl; }
+      |         ^~~~~~~
+windDrivenRainFoam.C:57:5: note: Taking false branch
+   57 |     if (solveTD)    { Info <<nl<< "Solving for the turbulent dispersion of raindrops" << endl; }
+      |     ^
+windDrivenRainFoam.C:67:5: note: Loop condition is true.  Entering loop body
+   67 |     while (simple.loop())
+      |     ^
+windDrivenRainFoam.C:71:29: note: Assuming the condition is true
+   71 |         for (int nonOrth=0; nonOrth<=simple.nNonOrthCorr(); nonOrth++)
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+windDrivenRainFoam.C:71:9: note: Loop condition is true.  Entering loop body
+   71 |         for (int nonOrth=0; nonOrth<=simple.nNonOrthCorr(); nonOrth++)
+      |         ^
+windDrivenRainFoam.C:73:29: note: Assuming the condition is true
+   73 |             forAll (phases, phase_no)
+      |                             ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:27: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |                           ^~~~~~~~~~~~~~~
+windDrivenRainFoam.C:73:13: note: Loop condition is true.  Entering loop body
+   73 |             forAll (phases, phase_no)
+      |             ^
+/opt/OpenFOAM-v2606/src/OpenFOAM/lnInclude/stdFoam.H:351:5: note: expanded from macro 'forAll'
+  351 |     for (Foam::label i=0; i<(list).size(); ++i)
+      |     ^
+./alphaEqns.H:3:5: note: Calling 'div<double>'
+    3 |     fvm::div(phirain[phase_no],alpharain[phase_no],"div(phirain,alpharain)")
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/fvmDiv.C:54:12: note: Calling 'convectionScheme::New'
+   54 |     return fv::convectionScheme<Type>::New
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |     (
+      |     ~
+   56 |         vf.mesh(),
+      |         ~~~~~~~~~~
+   57 |         flux,
+      |         ~~~~~
+   58 |         vf.mesh().divScheme(name)
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~
+   59 |     )().fvmDiv(flux, vf);
+      |     ~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:67:9: note: Assuming 'debug' is 0
+   67 |     if (fv::debug)
+      |         ^~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:67:5: note: Taking false branch
+   67 |     if (fv::debug)
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:72:9: note: Assuming the condition is false
+   72 |     if (schemeData.eof())
+      |         ^~~~~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:72:5: note: Taking false branch
+   72 |     if (schemeData.eof())
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:83:9: note: Assuming 'debug' is 0
+   83 |     if (fv::debug)
+      |         ^~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:83:5: note: Taking false branch
+   83 |     if (fv::debug)
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:88:5: note: 'ctorPtr' initialized here
+   88 |     auto* ctorPtr = IstreamConstructorTable(schemeName);
+      |     ^~~~~~~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:90:9: note: Assuming 'ctorPtr' is null
+   90 |     if (!ctorPtr)
+      |         ^~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:90:9: note: Assuming pointer value is null
+   90 |     if (!ctorPtr)
+      |         ^~~~~~~~
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:90:5: note: Taking true branch
+   90 |     if (!ctorPtr)
+      |     ^
+/opt/OpenFOAM-v2606/src/finiteVolume/lnInclude/convectionScheme.C:101:12: note: Called function pointer is null (null dereference)
+  101 |     return ctorPtr(mesh, faceFlux, schemeData);
+      |            ^~~~~~~

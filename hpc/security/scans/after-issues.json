@@ -1,0 +1,30 @@
+{
+ "issues": [
+  {
+   "engineId": "clang-tidy",
+   "ruleId": "clang-analyzer-core.uninitialized.UndefReturn",
+   "severity": "MAJOR",
+   "type": "BUG",
+   "primaryLocation": {
+    "message": "Analyzer path: 'Returning null reference' in OpenFOAM v2606 src/OpenFOAM/lnInclude/tmpI.H:237 (tmp<T>::cref), reached from fvm::div here. Location is in upstream OpenFOAM, not solver code.",
+    "filePath": "alphaEqns.H",
+    "textRange": {
+     "startLine": 3
+    }
+   }
+  },
+  {
+   "engineId": "clang-tidy",
+   "ruleId": "clang-analyzer-core.CallAndMessage",
+   "severity": "MAJOR",
+   "type": "BUG",
+   "primaryLocation": {
+    "message": "Analyzer path: 'Called function pointer is null' in OpenFOAM v2606 src/finiteVolume/lnInclude/convectionScheme.C:101 (run-time selection table lookup), reached from fvm::div here. Location is in upstream OpenFOAM, not solver code.",
+    "filePath": "alphaEqns.H",
+    "textRange": {
+     "startLine": 3
+    }
+   }
+  }
+ ]
+}
