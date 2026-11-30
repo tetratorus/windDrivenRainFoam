@@ -77,7 +77,7 @@ int main(int argc, char *argv[])
                 
                 dimensionedScalar dp ("dp", dimensionSet(0,1,0,0,0,0,0), phases[phase_no]);         
                             
-                volScalarField magUr = mag(U - Urain[phase_no]);
+                volScalarField magUr(mag(U - Urain[phase_no]));
                 
                 Re = (magUr*dp*rhoa)/mua;
                 CdRe = GET_CdRe(Re);
