@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>windDrivenRainFoam · HPC operator console</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wdr-csrf" content="{{CSRF}}">
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--mute:#6b7385;--line:#e3e6ec;--blue:#2563eb;--green:#15803d;--amber:#b45309;--red:#b91c1c;--violet:#6d28d9}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
@@ -77,7 +78,10 @@ table.cmp td.num{text-align:right;font-variant-numeric:tabular-nums}.ok{color:va
 const $ = s => document.querySelector(s);
 let selected = null, cluster = null;
 const fmt = x => x == null ? "–" : (x === 0 ? "0" : x.toExponential(2));
-async function api(path, opts) { const r = await fetch(path, opts); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }
+const CSRF = document.querySelector('meta[name="wdr-csrf"]').content;
+async function api(path, opts) {
+  opts = opts || {}; if (opts.method == "POST") opts.headers = {...(opts.headers || {}), "X-WDR-CSRF": CSRF};
+  const r = await fetch(path, {...opts, credentials: "same-origin"}); if (r.status == 401) { location.href = "/login"; return; } const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }
 
 async function loadCluster() {
   cluster = await api("/api/cluster");
@@ -99,7 +103,7 @@ $("#submit").onclick = async () => {
     if (body.source == "upload") {
       const f = $("#file").files[0]; if (!f) throw new Error("choose a .tar.gz case first");
       b.textContent = "Uploading case to S3…";
-      body.s3 = (await api("/api/upload?name=" + encodeURIComponent(f.name), {method: "POST", body: f})).s3; body.source = "s3";
+      body.s3 = (await api("/api/upload?name=" + encodeURIComponent(f.name), {method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: f})).s3; body.source = "s3";
     } else if (body.source == "s3") body.s3 = $("#s3").value;
     b.textContent = "Submitting…";
     const r = await api("/api/submit", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});

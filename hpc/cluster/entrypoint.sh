@@ -14,8 +14,9 @@ if [ "$1" = compute ]; then
 fi
 case "$1" in
   head)
-    # operator web console (wdr-web), runs as the operator account on the login node
-    su operator1 -c "WDR_REFERENCE=${WDR_REFERENCE:-/shared/reference/cubicBuilding} /opt/wdr-operator/wdr-web --port 8080 >> /tmp/wdr-web.log 2>&1" &
+    # operator web console (wdr-web), runs as the operator account on the login node;
+    # binds all container interfaces for the port mapping, access needs ~operator1/.wdr-web-token
+    su operator1 -c "WDR_REFERENCE=${WDR_REFERENCE:-/shared/reference/cubicBuilding} /opt/wdr-operator/wdr-web --host 0.0.0.0 --port 8080 >> /tmp/wdr-web.log 2>&1" &
     exec /usr/sbin/slurmctld -D -i ;;
   compute) exec /usr/sbin/slurmd -D -N "$(hostname)" ;;
   *) exec "$@" ;;

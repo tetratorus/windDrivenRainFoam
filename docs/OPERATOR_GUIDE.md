@@ -71,6 +71,13 @@ The same flow is available in a browser. `hpc/operator/wdr-web` (Python standard
 the login node next to the `wdr` CLI and calls it for every action; `hpc/operator/wdr-web.html` is the page.
 In the local cluster it starts with the head container and is published on `http://127.0.0.1:8080`.
 
+It binds to `127.0.0.1` by default; use `--host` only behind a firewall or an HTTPS reverse proxy
+(add the proxy's public URL with `--origin`). Every request needs the access token from
+`WDR_WEB_TOKEN` or `~/.wdr-web-token` (generated mode 0600 on first start): sign in at `/login`, or
+send `Authorization: Bearer <token>` from scripts. Browser POSTs also need the page's CSRF header and a
+matching `Origin`, so other web pages cannot drive the console. Local cluster token:
+`docker compose exec -u operator1 head sh -c 'cat ~/.wdr-web-token'`.
+
 - **Submit:** bundled cubicBuilding tutorial, an uploaded `.tar.gz` case, or an `s3://` case; pick image, nodes and ranks per node.
 - **Watch:** Slurm node load, job stage, which hosts the MPI ranks landed on, residual plots for both solvers, live log.
 - **Results:** download `results.tar.gz` from object storage.
