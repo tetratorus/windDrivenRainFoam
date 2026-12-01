@@ -4,7 +4,7 @@
   wdr image push SIF VERSION        publish an image (+ .sha256, SBOM, manifest) to the image bucket
   wdr image list                    list published image versions
   wdr submit CASE [--image VERSION] [--nodes N] [--ntasks-per-node M]
-                                    CASE = local case dir, or s3://bucket/key.tar.gz
+                                    CASE = local case dir, or s3://CASE_BUCKET/key.tar.gz
   wdr status JOB                    Slurm state + result location
   wdr logs JOB                      job output so far
   wdr fetch JOB DEST                download and unpack results
@@ -40,6 +40,8 @@ def split(uri):
     m = re.match(r"s3://([^/]+)/(.+)", uri)
     if not m:
         sys.exit(f"not an s3:// uri: {uri}")
+    if m.group(1) not in (IMAGES, CASES, RESULTS):
+        sys.exit(f"bucket {m.group(1)} is not one of the configured wdr buckets")
     return m.group(1), m.group(2)
 
 
@@ -115,6 +117,8 @@ def latest_image():
 
 
 def submit(a):
+    if a.case.startswith("s3://") and split(a.case)[0] != CASES:
+        sys.exit(f"s3:// case sources must be in the case bucket s3://{CASES}/")
     version = a.image or latest_image()
     sif = fetch_image(version)
     stamp = time.strftime("%Y%m%dT%H%M%S")

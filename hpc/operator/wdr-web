@@ -25,6 +25,7 @@ WDR = [sys.executable, str(HERE / "wdr")]
 TIME_RE = re.compile(r"^Time = (\S+)")
 RES_RE = re.compile(r"Solving for (\w+), Initial residual = ([0-9.eE+-]+)")
 _cache, _lock = {}, threading.Lock()
+CASE_URI_RE = re.compile(rf"s3://{re.escape(wdr.CASES)}/uploads/[A-Za-z0-9._-]+")
 
 
 def sh(*cmd):
@@ -175,9 +176,11 @@ def submit(body):
             raise RuntimeError(r.stderr or r.stdout)
         case = str(stage_dir / "cubicBuilding")
     else:
-        case = body["s3"]
-    r = subprocess.run(WDR + ["submit", case, "--image", version, "--nodes", str(nodes),
-                              "--ntasks-per-node", str(ntasks)], capture_output=True, text=True)
+        case = body.get("s3")
+        if not isinstance(case, str) or not CASE_URI_RE.fullmatch(case):
+            raise SystemExit(f"case must be s3://{wdr.CASES}/uploads/<name> (letters, digits, . _ -)")
+    r = subprocess.run(WDR + ["submit", "--image", version, "--nodes", str(nodes),
+                              "--ntasks-per-node", str(ntasks), "--", case], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(r.stderr or r.stdout)
     return json.loads(r.stdout[r.stdout.index("{"):])
