@@ -35,10 +35,12 @@ class BodyError(Exception):
 
 def body_length(headers, limit, required=False):
     raw = headers.get("Content-Length")
-    if raw is None and required:
-        raise BodyError(411, "Content-Length required")
+    if raw is None:
+        if required:
+            raise BodyError(411, "Content-Length required")
+        return 0
     try:
-        n = int(raw or 0)
+        n = int(raw)
     except ValueError:
         raise BodyError(400, "bad Content-Length")
     if n < 0:

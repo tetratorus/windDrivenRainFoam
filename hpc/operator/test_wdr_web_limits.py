@@ -40,6 +40,7 @@ check("submit over 64 KB, no body sent", post("/api/submit", 10 << 30)[0], 413)
 check("upload over WDR_WEB_MAX_UPLOAD, no body sent", post("/api/upload?name=c.tar.gz", 5001)[0], 413)
 check("upload without Content-Length", post("/api/upload", None)[0], 411)
 check("bad Content-Length", post("/api/submit", "-1")[0], 400)
+check("empty Content-Length", post("/api/upload", "")[0], 400)
 data = bytes(range(256)) * 16
 code, _ = post("/api/upload?name=c.tar.gz", len(data), data)
 check("upload within limit", code, 200)
