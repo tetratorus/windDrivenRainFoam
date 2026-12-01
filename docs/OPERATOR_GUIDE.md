@@ -64,6 +64,7 @@ sbatch --nodes=2 --ntasks-per-node=2 hpc/slurm/wdr.sbatch /shared/images/<v>/win
 - SeaweedFS as the S3 store
 
 Run commands on it with `docker compose exec -u operator1 head wdr ...`.
+`/shared` is owned by `operator1` and is not writable by other users (the head node resets this on start); copy data into it as `operator1`.
 
 ## Web console
 
