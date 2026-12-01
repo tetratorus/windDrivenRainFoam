@@ -25,6 +25,27 @@ WDR = [sys.executable, str(HERE / "wdr")]
 TIME_RE = re.compile(r"^Time = (\S+)")
 RES_RE = re.compile(r"Solving for (\w+), Initial residual = ([0-9.eE+-]+)")
 _cache, _lock = {}, threading.Lock()
+MAX_SUBMIT = 64 << 10
+MAX_UPLOAD = int(os.environ.get("WDR_WEB_MAX_UPLOAD", 4 << 30))
+
+
+class BodyError(Exception):
+    """HTTP status + message for a request body refused before it is read."""
+
+
+def body_length(headers, limit, required=False):
+    raw = headers.get("Content-Length")
+    if raw is None and required:
+        raise BodyError(411, "Content-Length required")
+    try:
+        n = int(raw or 0)
+    except ValueError:
+        raise BodyError(400, "bad Content-Length")
+    if n < 0:
+        raise BodyError(400, "bad Content-Length")
+    if n > limit:
+        raise BodyError(413, f"request body too large (limit {limit} bytes)")
+    return n
 
 
 def sh(*cmd):
@@ -183,11 +204,16 @@ def submit(body):
     return json.loads(r.stdout[r.stdout.index("{"):])
 
 
-def upload(name, data):
+def upload(name, src, n):
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", name) or "case.tar.gz"
     uri = f"s3://{wdr.CASES}/uploads/{time.strftime('%Y%m%dT%H%M%S')}-{safe}"
     with tempfile.NamedTemporaryFile() as f:
-        f.write(data); f.flush()
+        while n:
+            chunk = src.read(min(n, 1 << 20))
+            if not chunk:
+                raise BodyError(400, "upload ended before Content-Length bytes")
+            f.write(chunk); n -= len(chunk)
+        f.flush()
         wdr.put(f.name, uri)
     return uri
 
@@ -279,11 +305,12 @@ class H(BaseHTTPRequestHandler):
             if method == "GET" and p == ["jobs"]:
                 return self.send(200, [job_summary(j) for j in job_ids()])
             if method == "POST" and p == ["submit"]:
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+                body = json.loads(self.rfile.read(body_length(self.headers, MAX_SUBMIT)) or b"{}")
                 return self.send(200, submit(body))
             if method == "POST" and p == ["upload"]:
                 name = parse_qs(u.query).get("name", ["case.tar.gz"])[0]
-                return self.send(200, {"s3": upload(name, self.rfile.read(int(self.headers["Content-Length"])))})
+                n = body_length(self.headers, MAX_UPLOAD, required=True)
+                return self.send(200, {"s3": upload(name, self.rfile, n)})
             if len(p) >= 2 and p[0] == "jobs" and p[1].isdigit():
                 job = int(p[1])
                 if method == "GET" and len(p) == 2:
@@ -299,6 +326,9 @@ class H(BaseHTTPRequestHandler):
                         threading.Thread(target=run_compare, args=(job,), daemon=True).start()
                     return self.send(200, {"state": "running"})
             return self.send(404, {"error": "not found"})
+        except BodyError as e:
+            self.close_connection = True
+            return self.send(e.args[0], {"error": e.args[1]})
         except SystemExit as e:
             return self.send(400, {"error": str(e)})
         except Exception as e:
