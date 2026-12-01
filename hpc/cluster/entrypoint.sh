@@ -17,7 +17,7 @@ case "$1" in
     # /shared belongs to the operator account (jobs run as it too); nobody else may write there
     chown -R operator1:operator1 /shared && chmod -R go-w /shared
     # operator web console (wdr-web), runs as the operator account on the login node
-    su operator1 -c "WDR_REFERENCE=${WDR_REFERENCE:-/shared/reference/cubicBuilding} /opt/wdr-operator/wdr-web --port 8080 >> /tmp/wdr-web.log 2>&1" &
+    su operator1 -c "umask 022; WDR_REFERENCE=${WDR_REFERENCE:-/shared/reference/cubicBuilding} /opt/wdr-operator/wdr-web --port 8080 >> /tmp/wdr-web.log 2>&1" &
     exec /usr/sbin/slurmctld -D -i ;;
   compute) exec /usr/sbin/slurmd -D -N "$(hostname)" ;;
   *) exec "$@" ;;
