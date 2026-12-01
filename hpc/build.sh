@@ -27,10 +27,14 @@ sudo chown "$(id -u):$(id -g)" "$OUT"
 (cd build && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256")
 deps/make-sbom.sh "$OUT" "$VERSION"
 # stage 3. BASE_ARCHIVE: optional `docker save` of the pinned base digest, for when the registry rate-limits pulls.
+# The archive is copied into build/ first and that copy is verified against deps/lock.yaml, so the build uses the checked bytes.
 mkdir -p build/runtime
 RT=build/runtime/windDrivenRainFoam-$VERSION-runtime.sif RT_DEF=apptainer/windDrivenRainFoam-runtime.def
 if [ -n "${BASE_ARCHIVE:-}" ]; then
-  sed -e 's#^Bootstrap: docker$#Bootstrap: docker-archive#' -e "s#^From: ubuntu@sha256:.*#From: $BASE_ARCHIVE#" "$RT_DEF" > build/runtime.def
+  BASE_TAR=$PWD/build/runtime-base.tar
+  cp -- "$BASE_ARCHIVE" "$BASE_TAR"
+  deps/verify-base-archive.sh "$BASE_TAR"
+  sed -e 's#^Bootstrap: docker$#Bootstrap: docker-archive#' -e "s#^From: ubuntu@sha256:.*#From: $BASE_TAR#" "$RT_DEF" > build/runtime.def
   RT_DEF=build/runtime.def
 fi
 $APPTAINER_BUILD --force --build-arg SOLVER_SIF="$PWD/$OUT" \
