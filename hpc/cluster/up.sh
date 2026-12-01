@@ -6,6 +6,7 @@ export STATE_DIR=${STATE_DIR:-$PWD/state} SHARED_DIR=${SHARED_DIR:-$PWD/state/sh
 mkdir -p "$STATE_DIR/munge" "$STATE_DIR/s3" "$SHARED_DIR"
 [ -f "$STATE_DIR/munge/munge.key" ] || dd if=/dev/urandom bs=1 count=1024 of="$STATE_DIR/munge/munge.key" status=none
 chmod 1777 "$SHARED_DIR"
+./s3-keys.sh
 docker compose up -d --build
 for i in $(seq 60); do
   docker compose exec -T head sinfo -h -o '%T' 2>/dev/null | grep -qx idle && break; sleep 2
