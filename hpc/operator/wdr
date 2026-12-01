@@ -22,6 +22,7 @@ CASES = os.environ.get("WDR_CASE_BUCKET", "wdr-cases")
 RESULTS = os.environ.get("WDR_RESULT_BUCKET", "wdr-results")
 HERE = pathlib.Path(__file__).resolve().parent
 SBATCH = pathlib.Path(os.environ.get("WDR_SBATCH", HERE.parent / "slurm" / "wdr.sbatch"))
+VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def s3():
@@ -63,7 +64,14 @@ def get(uri, local):
     s3().download_file(b, k, str(local))
 
 
+def valid_version(version):
+    if not isinstance(version, str) or not VERSION_RE.fullmatch(version):
+        sys.exit(f"invalid image version: {version!r}")
+    return version
+
+
 def image_push(a):
+    valid_version(a.version)
     sif = pathlib.Path(a.sif)
     digest = sha256(sif)
     pre = f"s3://{IMAGES}/windDrivenRainFoam/{a.version}"
@@ -92,18 +100,23 @@ def image_list(a):
 
 
 def fetch_image(version):
-    """Copy a published image to the shared filesystem once, verified by sha256."""
+    """Copy a published image to the shared filesystem once; verify it by sha256 on every use."""
+    valid_version(version)
+    if version not in versions():
+        sys.exit(f"unknown image version: {version}")
     d = SHARED / "images" / version
     sif = d / "windDrivenRainFoam.sif"
-    if not sif.exists():
-        d.mkdir(parents=True, exist_ok=True)
-        pre = f"s3://{IMAGES}/windDrivenRainFoam/{version}"
-        get(f"{pre}/windDrivenRainFoam.sif.sha256", d / "windDrivenRainFoam.sif.sha256")
-        get(f"{pre}/windDrivenRainFoam.sif", d / "windDrivenRainFoam.sif.part")
-        want = (d / "windDrivenRainFoam.sif.sha256").read_text().split()[0]
-        if sha256(d / "windDrivenRainFoam.sif.part") != want:
-            sys.exit("image checksum mismatch")
-        (d / "windDrivenRainFoam.sif.part").rename(sif)
+    pre = f"s3://{IMAGES}/windDrivenRainFoam/{version}"
+    d.mkdir(parents=True, exist_ok=True)
+    get(f"{pre}/windDrivenRainFoam.sif.sha256", d / "windDrivenRainFoam.sif.sha256")
+    want = (d / "windDrivenRainFoam.sif.sha256").read_text().split()[0]
+    if sif.is_file() and not sif.is_symlink() and sha256(sif) == want:
+        return sif
+    sif.unlink(missing_ok=True)
+    get(f"{pre}/windDrivenRainFoam.sif", d / "windDrivenRainFoam.sif.part")
+    if sha256(d / "windDrivenRainFoam.sif.part") != want:
+        sys.exit("image checksum mismatch")
+    (d / "windDrivenRainFoam.sif.part").rename(sif)
     return sif
 
 
@@ -137,7 +150,6 @@ def submit(a):
     case = work / "case"
     shutil.move(str(tops[0]), case)
     shutil.rmtree(work / "in")
-    os.chmod(work, 0o777)
     result_uri = f"s3://{RESULTS}/{work.name}"
     out = subprocess.run(
         ["sbatch", "--parsable", f"--nodes={a.nodes}", f"--ntasks-per-node={a.ntasks_per_node}",
