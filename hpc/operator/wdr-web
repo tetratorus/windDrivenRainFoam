@@ -39,12 +39,9 @@ def body_length(headers, limit, required=False):
         if required:
             raise BodyError(411, "Content-Length required")
         return 0
-    try:
-        n = int(raw)
-    except ValueError:
+    if not re.fullmatch(r"[ \t]*[0-9]+[ \t]*", raw):
         raise BodyError(400, "bad Content-Length")
-    if n < 0:
-        raise BodyError(400, "bad Content-Length")
+    n = int(raw)
     if n > limit:
         raise BodyError(413, f"request body too large (limit {limit} bytes)")
     return n
