@@ -1,6 +1,7 @@
 # Single source of truth for every pinned input of the image build and the run environment.
 image:
   base_image: ubuntu@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852   # ubuntu:24.04 (noble)
+  base_image_config: sha256:d9b8c34d61a9b9a3c44cab883d7d2f2619d674966ab520186f799cf32e3e0377   # linux/amd64 config of base_image; BASE_ARCHIVE must match it
   apt_snapshot: 20261101T000000Z      # https://snapshot.ubuntu.com, frozen archive state
   apt_packages: deps/apt-packages.txt
   runtime_apt_snapshot: 20261130T000000Z   # stage 3 runtime image: every security update up to this date
