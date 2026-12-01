@@ -65,6 +65,11 @@ sbatch --nodes=2 --ntasks-per-node=2 hpc/slurm/wdr.sbatch /shared/images/<v>/win
 
 Run commands on it with `docker compose exec -u operator1 head wdr ...`.
 
+On first start `up.sh` runs `hpc/cluster/s3-keys.sh`, which generates random S3 keys for the cluster and writes them to
+`hpc/cluster/state/` (`s3-wdradmin.env` for the nodes, `s3.json` for SeaweedFS). That folder is not in git; nothing
+starts without those files. Delete `state/s3-wdradmin.env` and rerun `up.sh` to get new keys.
+`hpc/cluster/test-s3-keys.sh` checks the key generation.
+
 ## Web console
 
 The same flow is available in a browser. `hpc/operator/wdr-web` (Python standard library only) runs on
