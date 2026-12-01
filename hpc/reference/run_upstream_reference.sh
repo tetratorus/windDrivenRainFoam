@@ -7,11 +7,12 @@ set -euo pipefail
 OUT=${1:?usage: $0 OUTDIR [NP]}
 NP=${2:-4}
 IMAGE=opencfd/openfoam-default@sha256:56be58e72f8bd89a6db7ca37ac4124f64a66db5909b79034176cbc9a0bb1f819
-SOLVER_REPO=https://github.com/OpenFOAM-BuildingPhysics/windDrivenRainFoam
-TUT_REPO=https://github.com/OpenFOAM-BuildingPhysics/windDrivenRainFoam-tutorials
+DEPS=$(cd "$(dirname "$0")/../deps" && pwd)
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
-[ -d "$OUT/solver" ] || git clone -q --branch of-com_v2106 --depth 1 "$SOLVER_REPO" "$OUT/solver"
-[ -d "$OUT/tutorials" ] || git clone -q --branch of-com_v2106 --depth 1 "$TUT_REPO" "$OUT/tutorials"
+# both at the commits pinned in deps/lock.yaml, verified (also for clones left in OUTDIR by an earlier run,
+# whose case files that run edited in place)
+"$DEPS/fetch-git.sh" solver "$OUT/solver" >/dev/null
+"$DEPS/fetch-git.sh" --allow-modified tutorials "$OUT/tutorials" >/dev/null
 docker run --rm -e HWLOC_COMPONENTS=-x86 --user "$(id -u):$(id -g)" -e HOME=/tmp -e NP="$NP" -v "$OUT":/work -w /work \
   --entrypoint bash "$IMAGE" -c '
 set -euo pipefail

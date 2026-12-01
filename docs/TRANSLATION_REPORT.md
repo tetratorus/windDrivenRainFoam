@@ -40,7 +40,7 @@ How we know nothing else is needed: the image build compiles the solver with `wm
   - base image by digest (ubuntu 24.04)
   - apt archive frozen at a snapshot date, plus exact `name=version` for each package (`hpc/deps/apt-packages.txt`)
   - OpenFOAM source by URL and sha256
-  - solver and tutorial commits
+  - solver and tutorial commits (`hpc/deps/fetch-git.sh` fetches exactly these and fails on any other checkout; `hpc/deps/test-fetch-git.sh` checks it)
 - Two-stage Apptainer build (`hpc/build.sh`):
   1. OpenFOAM v2606 compiled from source with system OpenMPI, Scotch and FFTW. There is no ThirdParty tree, and optional libraries are off.
   2. The solver compiled inside the image, plus the bundled `cubicBuilding` case and the `wdr-case` workflow script.
