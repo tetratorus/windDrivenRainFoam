@@ -6,8 +6,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=${VERSION:-v2606-$(git rev-parse --short HEAD)}
-TUT_REPO=${TUT_REPO:-https://github.com/OpenFOAM-BuildingPhysics/windDrivenRainFoam-tutorials}
-TUT_REF=${TUT_REF:-of-com_v2106}
 mkdir -p build/ctx
 # root build (or set APPTAINER_BUILD="apptainer build --fakeroot" where subuid mapping is configured)
 APPTAINER_BUILD=${APPTAINER_BUILD:-sudo apptainer build}
@@ -16,9 +14,9 @@ deps/fetch-sources.sh
 # solver: git-tracked sources only (no hpc/, no build products)
 rm -rf build/ctx/solver && mkdir -p build/ctx/solver
 (cd .. && git ls-files -- ':!hpc' ':!docs' ':!*.md' ':!.gitignore' | tar -cf - -T -) | tar -xf - -C build/ctx/solver
-[ -d build/ctx/tutorials ] || git clone -q --depth 1 --branch "$TUT_REF" "$TUT_REPO" build/ctx/tutorials
+# tutorials: the commit pinned in deps/lock.yaml (TUT_REPO: optional mirror URL), verified
+TUTORIALS_REV=$(deps/fetch-git.sh tutorials build/ctx/tutorials ${TUT_REPO:+"$TUT_REPO"})
 SOLVER_REV=$(git rev-parse HEAD)$(git diff --quiet HEAD -- ':(top,exclude)hpc' || echo -dirty)
-TUTORIALS_REV=$(git -C build/ctx/tutorials rev-parse HEAD)
 OUT=build/windDrivenRainFoam-$VERSION.sif
 $APPTAINER_BUILD --force \
   --build-arg SOLVER_REV="$SOLVER_REV" --build-arg TUTORIALS_REV="$TUTORIALS_REV" \
